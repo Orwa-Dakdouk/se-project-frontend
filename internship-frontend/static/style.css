@@ -1,0 +1,143 @@
+/* --- UniConnect Brand Colors --- */
+:root {
+    --uc-blue: #00B5AC;
+    --uc-purple: #5E35B1;
+    --uc-dark-purple: #2e1a5e;
+    --uc-bg: #f4f7f6;
+    --uc-white: #ffffff;
+    --uc-text: #333333;
+    --uc-muted: #777777;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--uc-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* --- Auth Card Layout --- */
+.auth-wrapper {
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+}
+
+.auth-card {
+    background: var(--uc-white);
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.logo-container {
+    margin-bottom: 30px;
+}
+
+.main-logo {
+    max-width: 200px;
+    height: auto;
+}
+
+h2 {
+    color: var(--uc-purple);
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: var(--uc-muted);
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+/* --- Forms & Inputs --- */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-group i {
+    position: absolute;
+    left: 15px;
+    color: var(--uc-muted);
+}
+
+input, select {
+    width: 100%;
+    padding: 12px 12px 12px 45px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: border-color 0.3s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--uc-blue);
+}
+
+/* --- Buttons --- */
+button {
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.3s;
+    color: white;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+.btn-primary {
+    background-color: var(--uc-blue);
+}
+
+.btn-primary:hover {
+    background-color: #009e96;
+}
+
+.btn-purple {
+    background-color: var(--uc-purple);
+}
+
+.btn-purple:hover {
+    background-color: #4d2b94;
+}
+
+/* --- Toggles --- */
+.toggle-text {
+    margin-top: 25px;
+    font-size: 14px;
+    color: var(--uc-muted);
+}
+
+.toggle-text a {
+    color: var(--uc-blue);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.toggle-text a:hover {
+    text-decoration: underline;
+}

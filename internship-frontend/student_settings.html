@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | Student</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .settings-container { max-width: 650px; margin: 3rem auto; background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .back-link { text-decoration: none; color: #007bff; font-weight: 500; display: inline-block; margin-bottom: 1.5rem; transition: 0.2s; }
+        .back-link:hover { color: #0056b3; }
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        .form-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        .form-input:focus { border-color: #007bff; outline: none; box-shadow: 0 0 0 3px rgba(0,123,255,0.1); }
+        .btn-save { width: 100%; padding: 14px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1rem; font-weight: bold; margin-top: 1rem; }
+        .resume-section { margin-top: 2.5rem; padding: 1.5rem; border: 2px dashed #007bff; border-radius: 10px; text-align: center; background: #f0f7ff; }
+        .resume-section h3 { margin-top: 0; color: #007bff; }
+        .upload-btn { background: #333; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+        #status-msg { margin-top: 10px; font-size: 0.9rem; font-weight: bold; }
+    </style>
+</head>
+<body style="background: #f4f7f6; margin: 0;">
+
+    <div class="settings-container">
+        <a href="/view/student-dashboard" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+        
+        <h2 style="margin-bottom: 2rem; border-bottom: 2px solid #eee; padding-bottom: 10px;">
+            <i class="fa-solid fa-user-graduate"></i> My Student Profile
+        </h2>
+        
+        <form id="student-settings-form">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="stu-name" class="form-input" placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+                <label>Field of Study</label>
+                <input type="text" id="stu-field" class="form-input" placeholder="e.g. Computer Science / Marketing">
+            </div>
+
+            <div class="form-group">
+                <label>Professional Bio</label>
+                <textarea id="stu-bio" class="form-input" style="height: 120px;" placeholder="Tell companies about your skills and goals..."></textarea>
+            </div>
+
+            <button type="button" onclick="updateStudentProfile()" class="btn-save">
+                <i class="fa-solid fa-floppy-disk"></i> Save Profile Details
+            </button>
+        </form>
+
+        <div class="resume-section">
+            <h3><i class="fa-solid fa-file-pdf"></i> Resume / CV</h3>
+            <p style="color: #666; font-size: 0.9rem;">Upload a PDF version of your resume for employers to download.</p>
+            <input type="file" id="resume-file" accept=".pdf" style="margin: 10px auto; display: block;">
+            <button type="button" onclick="uploadResume()" class="upload-btn">
+                <i class="fa-solid fa-upload"></i> Upload PDF
+            </button>
+            <div id="status-msg"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8000";
+
+        // 1. Fetch current profile data
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_BASE_URL}/students/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('stu-name').value = data.full_name || "";
+                    document.getElementById('stu-field').value = data.field_of_study || "";
+                    document.getElementById('stu-bio').value = data.bio || "";
+                }
+            } catch (err) { console.error("Error loading data:", err); }
+        });
+
+        // 2. Save Text Profile
+        async function updateStudentProfile() {
+            const token = localStorage.getItem('token');
+            const payload = {
+                full_name: document.getElementById('stu-name').value,
+                field_of_study: document.getElementById('stu-field').value,
+                bio: document.getElementById('stu-bio').value
+            };
+
+            const res = await fetch(`${API_BASE_URL}/students/profile`, {
+                method: 'PATCH',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}` 
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                alert("✅ Profile details updated!");
+            } else if (res.status === 404) {
+                // If profile doesn't exist, Create it
+                const createRes = await fetch(`${API_BASE_URL}/students/profile`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(payload)
+                });
+                if (createRes.ok) alert("✅ Profile created successfully!");
+            }
+        }
+
+        // 3. Upload Resume File
+        async function uploadResume() {
+            const token = localStorage.getItem('token');
+            const fileInput = document.getElementById('resume-file');
+            const status = document.getElementById('status-msg');
+
+            if (!fileInput.files[0]) {
+                alert("Please select a file first.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            status.innerText = "Processing upload...";
+            status.style.color = "blue";
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/students/profile/picture`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                if (res.ok) {
+                    status.innerText = "✅ Resume uploaded successfully!";
+                    status.style.color = "green";
+                } else {
+                    status.innerText = "❌ Upload failed.";
+                    status.style.color = "red";
+                }
+            } catch (err) {
+                console.error(err);
+                status.innerText = "❌ Connection error.";
+            }
+        }
+    </script>
+</body>
+</html>

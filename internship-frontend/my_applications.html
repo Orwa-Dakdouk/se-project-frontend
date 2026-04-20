@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Applications</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background: #f4f7f6; padding: 2rem;">
+    <div style="max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 12px; shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <a href="/view/student-dashboard" style="text-decoration: none; color: #007bff;"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+        <h2 style="margin-top: 1.5rem;">My Applications</h2>
+        <hr style="margin-bottom: 1.5rem; opacity: 0.2;">
+        
+        <div id="apps-list">
+            <p>Loading your applications...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8000";
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE_URL}/applications/my`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const list = document.getElementById('apps-list');
+            if (res.ok) {
+                const apps = await res.json();
+                if (apps.length === 0) {
+                    list.innerHTML = "<p>You haven't applied to any jobs yet.</p>";
+                    return;
+                }
+                list.innerHTML = apps.map(app => `
+                    <div style="border: 1px solid #eee; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>Opportunity ID: #${app.opportunity_id}</strong>
+                            <p style="margin: 5px 0; color: #666;">Status: <b style="color: ${app.status === 'accepted' ? 'green' : app.status === 'rejected' ? 'red' : 'orange'}">${app.status.toUpperCase()}</b></p>
+                        </div>
+                        <small style="color: #aaa;">Applied on: ${new Date(app.applied_at).toLocaleDateString()}</small>
+                    </div>
+                `).join('');
+            }
+        });
+    </script>
+</body>
+</html>

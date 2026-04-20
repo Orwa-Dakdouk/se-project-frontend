@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Applicants | Internship Platform</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .review-container { max-width: 900px; margin: 3rem auto; background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .back-link { text-decoration: none; color: #007bff; font-weight: 500; margin-bottom: 2rem; display: inline-block; transition: 0.2s; }
+        .back-link:hover { color: #0056b3; }
+        
+        .applicant-card { border: 1px solid #eee; padding: 1.5rem; margin-bottom: 1.2rem; display: flex; justify-content: space-between; align-items: center; border-radius: 12px; background: #fff; transition: transform 0.2s, box-shadow 0.2s; }
+        .applicant-card:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.05); }
+        
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.75rem; text-transform: uppercase; }
+        .status-pending { background: #fff4e5; color: #f0ad4e; }
+        .status-accepted { background: #e7f3ed; color: #28a745; }
+        .status-rejected { background: #fdecea; color: #dc3545; }
+
+        .empty-state { text-align: center; padding: 4rem 2rem; color: #888; border: 2px dashed #e0e0e0; border-radius: 15px; margin-top: 1rem; }
+        .btn-action { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .btn-accept { background: #28a745; color: white; }
+        .btn-accept:hover { background: #218838; }
+        .btn-reject { background: #dc3545; color: white; }
+        .btn-reject:hover { background: #c82333; }
+    </style>
+</head>
+<body style="background: #f4f7f6; margin: 0; font-family: sans-serif;">
+
+    <div class="review-container">
+        <a href="/view/company-dashboard" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+        
+        <h2 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-users-viewfinder" style="color: #007bff;"></i> 
+            Applicants Review
+        </h2>
+        
+        <div id="applicants-list">
+            <p style="text-align: center; color: #666;">Searching for applicants...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8000";
+        const oppId = new URLSearchParams(window.location.search).get('id');
+
+        // Function to update status (Accept/Reject)
+        async function updateStatus(appId, newStatus) {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_BASE_URL}/applications/${appId}/status?status=${newStatus}`, {
+                    method: 'PATCH',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    location.reload(); // Refresh to show the updated badge
+                } else {
+                    alert("Failed to update status.");
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const list = document.getElementById('applicants-list');
+            const token = localStorage.getItem('token');
+            
+            try {
+                const res = await fetch(`${API_BASE_URL}/company/opportunities/${oppId}/applicants`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    const apps = await res.json();
+
+                    // 1. Check if empty
+                    if (apps.length === 0) {
+                        list.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fa-solid fa-face-meh" style="font-size: 3.5rem; color: #ddd; margin-bottom: 1rem;"></i>
+                                <h3 style="margin: 0; color: #555;">No applicants yet</h3>
+                                <p>Once students start applying, they will appear here for review.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    // 2. Render List
+                    list.innerHTML = apps.map(app => {
+                        const statusClass = `status-${app.status}`;
+                        return `
+                            <div class="applicant-card">
+                                <div>
+                                    <a href="/view/student-profile?id=${app.student_id}" style="color: #007bff; font-weight: bold; text-decoration: none; font-size: 1.1rem; display: block; margin-bottom: 5px;">
+                                        <i class="fa-solid fa-user-graduate"></i> View Student Profile (ID: ${app.student_id})
+                                    </a>
+                                    <span class="status-badge ${statusClass}">${app.status}</span>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button onclick="updateStatus(${app.id}, 'accepted')" class="btn-action btn-accept">
+                                        <i class="fa-solid fa-check"></i> Accept
+                                    </button>
+                                    <button onclick="updateStatus(${app.id}, 'rejected')" class="btn-action btn-reject">
+                                        <i class="fa-solid fa-xmark"></i> Reject
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    list.innerHTML = `<p style="color:red; text-align:center;">Could not load applicants.</p>`;
+                }
+            } catch (err) {
+                console.error("Fetch Error:", err);
+                list.innerHTML = `<p style="color:red; text-align:center;">Server error occurred.</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

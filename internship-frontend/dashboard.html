@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | Internship Platform</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        #student-section, #company-section { display: none; }
+        .dashboard-container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .welcome-banner { background: #f8f9fa; padding: 1.5rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #007bff; }
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .action-card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; transition: transform 0.2s; cursor: pointer; position: relative; }
+        .action-card:hover { transform: translateY(-5px); }
+        .btn-logout { background: #dc3545; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 5px; cursor: pointer; }
+        .search-box { margin: 2rem 0; display: flex; gap: 10px; }
+        .search-input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 1rem; }
+        
+        /* Modal Styling */
+        #post-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items: center; justify-content: center; }
+        .modal-content { background:white; width: 90%; max-width:500px; padding:2rem; border-radius:10px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        
+        .type-badge { font-size: 0.7rem; background: #eef2ff; color: #007bff; padding: 2px 8px; border-radius: 10px; font-weight: bold; position: absolute; top: 15px; right: 15px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="welcome-banner">
+            <div><h1>Hello, <span id="user-display-name">User</span>!</h1><p>Welcome back.</p></div>
+            <button onclick="handleLogout()" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </header>
+
+        <section id="student-section">
+            <div class="grid-layout">
+                <div class="action-card" onclick="window.location.href='/view/my-applications'"><i class="fa-solid fa-file-lines"></i><h3>My Applications</h3></div>
+                <div class="action-card" onclick="window.location.href='/view/student-settings'"><i class="fa-solid fa-address-card"></i><h3>Edit Profile</h3></div>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="search-bar" class="search-input" placeholder="Search by job title, type, or keyword...">
+                <button onclick="loadStudentFeed(document.getElementById('search-bar').value)" style="padding:0 25px; background:#007bff; color:white; border:none; border-radius:8px; cursor:pointer;">Search</button>
+            </div>
+
+            <h2 id="feed-title">Available Opportunities</h2>
+            <div id="student-opportunity-feed" class="grid-layout"></div>
+        </section>
+
+        <section id="company-section">
+            <div class="grid-layout">
+                <div class="action-card" onclick="openPostModal()"><i class="fa-solid fa-plus"></i><h3>Post Opportunity</h3></div>
+                <div class="action-card" onclick="window.location.href='/view/settings'"><i class="fa-solid fa-gears"></i><h3>Settings</h3></div>
+            </div>
+            <h2 style="margin-top:2rem;">Your Active Listings</h2>
+            <div id="my-posts-list" class="grid-layout"></div>
+        </section>
+    </div>
+
+    <div id="post-modal">
+        <div class="modal-content">
+            <h2 style="margin-top:0;">New Opportunity</h2>
+            
+            <div class="form-group">
+                <label>Job Title</label>
+                <input type="text" id="opp-title" placeholder="e.g. Backend Developer">
+            </div>
+
+            <div class="form-group">
+                <label>Opportunity Type</label>
+                <select id="opp-type">
+                    <option value="job">Full-time Job</option>
+                    <option value="internship">Internship</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="opp-desc" style="height:100px;" placeholder="Tell us about the role..."></textarea>
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+                <button onclick="callPost()" style="flex:2; background:#007bff; color:white; border:none; padding:12px; border-radius:5px; cursor:pointer; font-weight:bold;">Post Now</button>
+                <button onclick="closePostModal()" style="flex:1; background:#eee; border:none; padding:12px; border-radius:5px; cursor:pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/dashboard.js"></script>
+</body>
+</html>
